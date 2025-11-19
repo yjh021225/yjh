@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领养申请 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .apply-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 3px 20px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: #667eea;
+        }
+
+        .page-subtitle {
+            color: #999;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .pet-info-card {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .pet-icon-large {
+            width: 80px;
+            height: 80px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .pet-info-text h3 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .pet-info-text p {
+            color: #666;
+            margin: 0;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header i {
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #f56c6c;
+            margin-left: 3px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .agreement-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .agreement-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .agreement-checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .agreement-checkbox label {
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .loading i {
+            font-size: 40px;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="top-navbar">
+    <div class="logo" onclick="location.href='/user/home'">
+        <i class="fas fa-paw"></i>
+        <span>幸福家宠物领养系统</span>
+    </div>
+    <div class="user-info">
+        <div class="user-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <span th:text="${user.realName}">用户名</span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+</div>
+
+<div class="main-container">
+    <button class="back-btn" onclick="history.back()">
+        <i class="fas fa-arrow-left"></i>
+        <span>返回</span>
+    </button>
+
+    <div class="apply-card">
+        <h2 class="page-title">
+            <i class="fas fa-hand-holding-heart"></i>
+            领养申请
+        </h2>
+        <p class="page-subtitle">请认真填写以下信息，我们会尽快审核您的申请</p>
+
+        <div id="alertBox"></div>
+
+        <div id="petInfoBox" class="loading">
+            <i class="fas fa-spinner"></i>
+            <p>加载中...</p>
+        </div>
+
+        <form id="applyForm" style="display: none;">
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-home"></i>
+                    居住环境
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        请描述您的居住环境
+                        <span class="required">*</span>
+                    </label>
+                    <textarea class="form-input form-textarea" id="livingEnv"
+                              placeholder="例如：独立住房、楼层、面积、是否有院子等"
+                              maxlength="500" required></textarea>
+                    <div class="char-count">
+                        <span id="livingEnvCount">0</span>/500
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-heart"></i>
+                    养宠经验
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        请描述您的养宠经验
+                        <span class="required">*</span>
+                    </label>
+                    <textarea class="form-input form-textarea" id="petExperience"
+                              placeholder="例如：是否养过宠物、养了多久、如何照顾等"
+                              maxlength="500" required></textarea>
+                    <div class="char-count">
+                        <span id="petExperienceCount">0</span>/500
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-comment-dots"></i>
+                    领养理由
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        请说明您的领养理由
+                        <span class="required">*</span>
+                    </label>
+                    <textarea class="form-input form-textarea" id="adoptionReason"
+                              placeholder="例如：为什么想领养、如何对待宠物、未来计划等"
+                              maxlength="500" required></textarea>
+                    <div class="char-count">
+                        <span id="adoptionReasonCount">0</span>/500
+                    </div>
+                </div>
+            </div>
+
+            <div class="agreement-box">
+                <div class="agreement-checkbox">
+                    <input type="checkbox" id="agreement" required>
+                    <label for="agreement">
+                        我已阅读并同意《宠物领养协议》，承诺善待宠物，定期带其体检、接种疫苗，不虐待、不遗弃
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <i class="fas fa-paper-plane"></i> 提交申请
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script th:inline="javascript">
+    const petId = [[${petId}]];
+
+    $(document).ready(function() {
+        loadPetInfo();
+        checkIfApplied();
+
+        // 字符计数
+        $('#livingEnv').on('input', function() {
+            $('#livingEnvCount').text($(this).val().length);
+        });
+        $('#petExperience').on('input', function() {
+            $('#petExperienceCount').text($(this).val().length);
+        });
+        $('#adoptionReason').on('input', function() {
+            $('#adoptionReasonCount').text($(this).val().length);
+        });
+    });
+
+    function loadPetInfo() {
+        $.ajax({
+            url: '/api/pet/' + petId,
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    displayPetInfo(response.data);
+                    $('#applyForm').show();
+                } else {
+                    showAlert('宠物不存在', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('加载失败，请刷新重试', 'danger');
+            }
+        });
+    }
+
+    function displayPetInfo(pet) {
+        const icon = getPetIcon(pet.petType);
+        const html = `
+                <div class="pet-info-card">
+                    <div class="pet-icon-large">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="pet-info-text">
+                        <h3>${pet.petName}</h3>
+                        <p>${pet.breed || '未知品种'} · ${pet.age || '未知'}岁 · ${pet.gender || '未知'}</p>
+                    </div>
+                </div>
+            `;
+        $('#petInfoBox').html(html);
+    }
+
+    function checkIfApplied() {
+        $.ajax({
+            url: '/api/application/check/' + petId,
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200 && response.hasApplied) {
+                    showAlert('您已经申请过该宠物，请勿重复申请', 'danger');
+                    $('#submitBtn').prop('disabled', true);
+                }
+            }
+        });
+    }
+
+    $('#applyForm').submit(function(e) {
+        e.preventDefault();
+
+        const livingEnv = $('#livingEnv').val().trim();
+        const petExperience = $('#petExperience').val().trim();
+        const adoptionReason = $('#adoptionReason').val().trim();
+        const agreement = $('#agreement').is(':checked');
+
+        if (!livingEnv || !petExperience || !adoptionReason) {
+            showAlert('请填写所有必填项', 'danger');
+            return;
+        }
+
+        if (!agreement) {
+            showAlert('请先阅读并同意领养协议', 'danger');
+            return;
+        }
+
+        $('#submitBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> 提交中...');
+
+        $.ajax({
+            url: '/api/application/submit',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                petId: petId,
+                livingEnv: livingEnv,
+                petExperience: petExperience,
+                adoptionReason: adoptionReason
+            }),
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('申请提交成功！我们会尽快审核您的申请', 'success');
+                    setTimeout(function() {
+                        location.href = '/user/applications';
+                    }, 2000);
+                } else {
+                    showAlert(response.message || '申请失败', 'danger');
+                    $('#submitBtn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> 提交申请');
+                }
+            },
+            error: function() {
+                showAlert('网络错误，请稍后重试', 'danger');
+                $('#submitBtn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> 提交申请');
+            }
+        });
+    });
+
+    function showAlert(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const html = `<div class="alert ${alertClass}">${message}</div>`;
+        $('#alertBox').html(html);
+        window.scrollTo(0, 0);
+    }
+
+    function getPetIcon(petType) {
+        const icons = {
+            '猫': 'fas fa-cat',
+            '狗': 'fas fa-dog',
+            '兔子': 'fas fa-rabbit',
+            '仓鼠': 'fas fa-mouse',
+            '其他': 'fas fa-paw'
+        };
+        return icons[petType] || 'fas fa-paw';
+    }
+
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

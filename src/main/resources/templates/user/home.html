@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户首页 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            color: #555;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 20px;
+        }
+
+        .menu-item:hover {
+            background: #f8f9ff;
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .menu-item.active {
+            background: #f8f9ff;
+            border-left-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .content-area {
+            margin-left: 250px;
+            padding: 30px;
+            flex: 1;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .welcome-banner h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-banner p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .pets-section {
+            margin-top: 30px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .pets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .pet-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+        }
+
+        .pet-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea30 0%, #764ba230 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: #667eea;
+            overflow: hidden;
+        }
+
+        .pet-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pet-info {
+            padding: 20px;
+        }
+
+        .pet-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .pet-details {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .pet-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .view-btn {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            background: #5568d3;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .loading i {
+            font-size: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="top-navbar">
+    <div class="logo">
+        <i class="fas fa-paw"></i>
+        <span>幸福家宠物领养系统</span>
+    </div>
+    <div class="user-info">
+        <div class="user-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <span th:text="${user.realName}">用户名</span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="sidebar">
+        <div class="menu-item active" onclick="showHome()">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/user/pets'">
+            <i class="fas fa-search"></i>
+            <span>宠物浏览</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/user/applications'">
+            <i class="fas fa-file-alt"></i>
+            <span>我的申请</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/user/profile'">
+            <i class="fas fa-user-circle"></i>
+            <span>个人信息</span>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <div class="welcome-banner">
+            <h2>欢迎回来，<span th:text="${user.realName}">用户</span>！</h2>
+            <p><i class="fas fa-heart"></i> 给每一个小生命一个温暖的家</p>
+        </div>
+
+        <div class="pets-section">
+            <h3 class="section-title">
+                <i class="fas fa-star"></i> 最新可领养宠物
+            </h3>
+            <div id="petsGrid" class="pets-grid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    $(document).ready(function() {
+        loadLatestPets();
+    });
+
+    function loadLatestPets() {
+        $.ajax({
+            url: '/api/pet/latest',
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    displayPets(response.data);
+                } else {
+                    $('#petsGrid').html('<p class="text-center">暂无可领养宠物</p>');
+                }
+            },
+            error: function() {
+                $('#petsGrid').html('<p class="text-center text-danger">加载失败，请刷新重试</p>');
+            }
+        });
+    }
+
+    function displayPets(pets) {
+        if (!pets || pets.length === 0) {
+            $('#petsGrid').html('<p class="text-center">暂无可领养宠物</p>');
+            return;
+        }
+
+        let html = '';
+        pets.forEach(function(pet) {
+            html += `
+                    <div class="pet-card" onclick="viewPet(${pet.petId})">
+                        <div class="pet-image" id="petImage_${pet.petId}">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <div class="pet-info">
+                            <div class="pet-name">${pet.petName}</div>
+                            <div class="pet-details">
+                                <div><i class="fas fa-tag"></i> ${pet.breed || '未知品种'}</div>
+                                <div><i class="fas fa-birthday-cake"></i> ${pet.age || '未知'}岁</div>
+                                <div><i class="fas fa-venus-mars"></i> ${pet.gender || '未知'}</div>
+                            </div>
+                            <span class="pet-status status-available">待领养</span>
+                            <button class="view-btn">查看详情</button>
+                        </div>
+                    </div>
+                `;
+        });
+        $('#petsGrid').html(html);
+
+        // 加载封面图
+        pets.forEach(pet => {
+            loadPetCover(pet.petId, pet.petType);
+        });
+    }
+
+    function loadPetCover(petId, petType) {
+        $.ajax({
+            url: '/api/pet/' + petId + '/cover',
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200 && response.url) {
+                    $('#petImage_' + petId).html(`<img src="${response.url}" alt="宠物照片">`);
+                } else {
+                    const icon = getPetIcon(petType);
+                    $('#petImage_' + petId).html(`<i class="${icon}"></i>`);
+                }
+            },
+            error: function() {
+                const icon = getPetIcon(petType);
+                $('#petImage_' + petId).html(`<i class="${icon}"></i>`);
+            }
+        });
+    }
+
+    function getPetIcon(petType) {
+        const icons = {
+            '猫': 'fas fa-cat',
+            '狗': 'fas fa-dog',
+            '兔子': 'fas fa-rabbit',
+            '仓鼠': 'fas fa-mouse',
+            '其他': 'fas fa-paw'
+        };
+        return icons[petType] || 'fas fa-paw';
+    }
+
+    function viewPet(petId) {
+        location.href = '/user/pet/' + petId;
+    }
+
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            location.href = '/logout';
+        }
+    }
+
+    function showHome() {
+        location.href = '/user/home';
+    }
+</script>
+</body>
+</html>

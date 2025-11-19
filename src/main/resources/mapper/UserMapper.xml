@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.happyhome.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.happyhome.entity.User">
+        <id column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="address" property="address"/>
+        <result column="user_type" property="userType"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="findByUsernameAndPassword" resultMap="BaseResultMap">
+        SELECT * FROM user
+        WHERE username = #{username} AND password = #{password} AND status = 1
+    </select>
+
+    <select id="findByUsername" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="com.happyhome.entity.User" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO user (username, password, real_name, phone, email, address, user_type, status)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{email}, #{address}, #{userType}, #{status})
+    </insert>
+
+    <update id="updateProfile" parameterType="com.happyhome.entity.User">
+        UPDATE user SET
+                        real_name = #{realName},
+                        phone = #{phone},
+                        email = #{email},
+                        address = #{address}
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="changePassword">
+        UPDATE user SET password = #{newPassword}
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE user_id = #{userId}
+    </select>
+
+    <select id="findAllUsers" resultMap="BaseResultMap">
+        SELECT * FROM user ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE user SET status = #{status} WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM user WHERE user_id = #{userId}
+    </delete>
+
+</mapper>

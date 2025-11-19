@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>领养申请管理 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            color: #555;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 20px;
+        }
+
+        .menu-item:hover {
+            background: #f8f9ff;
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .menu-item.active {
+            background: #f8f9ff;
+            border-left-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .content-area {
+            margin-left: 250px;
+            padding: 30px;
+            flex: 1;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: #667eea;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .search-btn {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #5568d3;
+        }
+
+        .applications-table {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .btn-review {
+            padding: 6px 15px;
+            background: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .btn-review:hover {
+            background: #138496;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .loading i {
+            font-size: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+<div class="top-navbar">
+    <div class="logo" onclick="location.href='/admin/home'">
+        <i class="fas fa-paw"></i>
+        <span>幸福家宠物领养系统</span>
+    </div>
+    <div class="user-info">
+        <div class="user-avatar">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <span th:text="${user.realName}">管理员</span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="sidebar">
+        <div class="menu-item" onclick="location.href='/admin/home'">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/admin/pets'">
+            <i class="fas fa-paw"></i>
+            <span>宠物管理</span>
+        </div>
+        <div class="menu-item active">
+            <i class="fas fa-file-alt"></i>
+            <span>领养申请管理</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/admin/users'">
+            <i class="fas fa-users"></i>
+            <span>用户管理</span>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <div class="page-header">
+            <h2 class="page-title">
+                <i class="fas fa-file-alt"></i>
+                领养申请管理
+            </h2>
+        </div>
+
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">申请总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingCount">0</div>
+                <div class="stat-label">待审核</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="approvedCount">0</div>
+                <div class="stat-label">已通过</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="rejectedCount">0</div>
+                <div class="stat-label">已拒绝</div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-form">
+                <input type="text" class="search-input" id="searchName" placeholder="搜索申请人姓名">
+                <input type="text" class="search-input" id="searchPet" placeholder="搜索宠物名称">
+                <select class="search-input" id="searchStatus" style="flex: 0 0 150px;">
+                    <option value="">全部状态</option>
+                    <option value="0">待审核</option>
+                    <option value="1">审核通过</option>
+                    <option value="2">审核拒绝</option>
+                    <option value="3">已完成领养</option>
+                </select>
+                <button class="search-btn" onclick="searchApplications()">
+                    <i class="fas fa-search"></i> 搜索
+                </button>
+            </div>
+        </div>
+
+        <div class="applications-table">
+            <table id="applicationsTable">
+                <thead>
+                <tr>
+                    <th>申请ID</th>
+                    <th>宠物名称</th>
+                    <th>申请人</th>
+                    <th>联系方式</th>
+                    <th>申请时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody id="applicationsTableBody">
+                <tr>
+                    <td colspan="7">
+                        <div class="loading">
+                            <i class="fas fa-spinner"></i>
+                            <p>加载中...</p>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    let allApplications = [];
+
+    $(document).ready(function() {
+        loadApplications();
+    });
+
+    function loadApplications() {
+        $.ajax({
+            url: '/api/application/all',
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    allApplications = response.data || [];
+                    displayApplications(allApplications);
+                    updateStats(allApplications);
+                } else {
+                    showError();
+                }
+            },
+            error: function() {
+                showError();
+            }
+        });
+    }
+
+    function displayApplications(applications) {
+        if (!applications || applications.length === 0) {
+            $('#applicationsTableBody').html('<tr><td colspan="7" class="no-data">暂无申请数据</td></tr>');
+            return;
+        }
+
+        let html = '';
+        applications.forEach(function(app) {
+            const statusInfo = getStatusInfo(app.application_status);
+            const applicationTime = formatDateTime(app.application_time);
+
+            html += `
+                    <tr>
+                        <td>${app.application_id}</td>
+                        <td>${app.pet_name || '-'}</td>
+                        <td>${app.real_name || '-'}</td>
+                        <td>${app.phone || '-'}</td>
+                        <td>${applicationTime}</td>
+                        <td><span class="status-badge ${statusInfo.class}">${statusInfo.text}</span></td>
+                        <td>
+                            ${app.application_status === 0 ?
+                `<button class="btn-review" onclick="reviewApplication(${app.application_id})">
+                                    <i class="fas fa-check"></i> 审核
+                                </button>` :
+                '<span style="color: #999;">已审核</span>'}
+                        </td>
+                    </tr>
+                `;
+        });
+        $('#applicationsTableBody').html(html);
+    }
+
+    function updateStats(applications) {
+        const total = applications.length;
+        const pending = applications.filter(a => a.application_status === 0).length;
+        const approved = applications.filter(a => a.application_status === 1).length;
+        const rejected = applications.filter(a => a.application_status === 2).length;
+
+        $('#totalCount').text(total);
+        $('#pendingCount').text(pending);
+        $('#approvedCount').text(approved);
+        $('#rejectedCount').text(rejected);
+    }
+
+    function searchApplications() {
+        const name = $('#searchName').val().trim().toLowerCase();
+        const petName = $('#searchPet').val().trim().toLowerCase();
+        const status = $('#searchStatus').val();
+
+        const filtered = allApplications.filter(app => {
+            let match = true;
+            if (name && (!app.real_name || !app.real_name.toLowerCase().includes(name))) match = false;
+            if (petName && (!app.pet_name || !app.pet_name.toLowerCase().includes(petName))) match = false;
+            if (status !== '' && app.application_status != status) match = false;
+            return match;
+        });
+
+        displayApplications(filtered);
+    }
+
+    function reviewApplication(id) {
+        location.href = '/admin/applications/review/' + id;
+    }
+
+    function getStatusInfo(status) {
+        const statusMap = {
+            0: { text: '待审核', class: 'status-pending' },
+            1: { text: '审核通过', class: 'status-approved' },
+            2: { text: '审核拒绝', class: 'status-rejected' },
+            3: { text: '已完成领养', class: 'status-completed' }
+        };
+        return statusMap[status] || { text: '未知', class: '' };
+    }
+
+    function formatDateTime(dateTime) {
+        if (!dateTime) return '-';
+        const date = new Date(dateTime);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}`;
+    }
+
+    function showError() {
+        $('#applicationsTableBody').html('<tr><td colspan="7" class="no-data text-danger">加载失败，请刷新重试</td></tr>');
+    }
+
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

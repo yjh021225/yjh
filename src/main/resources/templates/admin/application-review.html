@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审核申请 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 3px 20px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: #667eea;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .loading i {
+            font-size: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .text-content {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #555;
+            white-space: pre-wrap;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #f56c6c;
+            margin-left: 3px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-item input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .radio-item label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Microsoft YaHei', sans-serif;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+<div class="top-navbar">
+    <div class="logo" onclick="location.href='/admin/home'">
+        <i class="fas fa-paw"></i>
+        <span>幸福家宠物领养系统</span>
+    </div>
+    <div class="user-info">
+        <div class="user-avatar">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <span th:text="${user.realName}">管理员</span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+</div>
+
+<div class="main-container">
+    <a href="/admin/applications" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+        <span>返回列表</span>
+    </a>
+
+    <div class="review-card">
+        <h2 class="page-title">
+            <i class="fas fa-clipboard-check"></i>
+            审核领养申请
+        </h2>
+
+        <div id="alertBox"></div>
+
+        <div id="contentContainer">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script th:inline="javascript">
+    const applicationId = [[${applicationId}]];
+
+    $(document).ready(function() {
+        loadApplicationDetail();
+    });
+
+    function loadApplicationDetail() {
+        $.ajax({
+            url: '/api/application/detail/' + applicationId,
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    displayDetail(response.data);
+                } else {
+                    showAlert('申请不存在', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('加载失败，请刷新重试', 'danger');
+            }
+        });
+    }
+
+    function displayDetail(app) {
+        if (app.applicationStatus !== 0) {
+            showAlert('该申请已审核，无需重复审核', 'danger');
+            setTimeout(function() {
+                location.href = '/admin/applications';
+            }, 2000);
+            return;
+        }
+
+        const html = `
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-user"></i>
+                        申请人信息
+                    </h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">申请ID</div>
+                            <div class="info-value">${app.applicationId}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">申请时间</div>
+                            <div class="info-value">${formatDateTime(app.applicationTime)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-home"></i>
+                        居住环境
+                    </h3>
+                    <div class="text-content">${app.livingEnv || '未填写'}</div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-heart"></i>
+                        养宠经验
+                    </h3>
+                    <div class="text-content">${app.petExperience || '未填写'}</div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-comment-dots"></i>
+                        领养理由
+                    </h3>
+                    <div class="text-content">${app.adoptionReason || '未填写'}</div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title">
+                        <i class="fas fa-clipboard-check"></i>
+                        审核操作
+                    </h3>
+                    <form id="reviewForm">
+                        <div class="form-group">
+                            <label class="form-label">
+                                审核结果
+                                <span class="required">*</span>
+                            </label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="approve" name="reviewResult" value="1" required>
+                                    <label for="approve">✓ 通过</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="reject" name="reviewResult" value="2">
+                                    <label for="reject">✗ 拒绝</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                审核意见
+                                <span class="required">*</span>
+                            </label>
+                            <textarea class="form-textarea" id="reviewComment"
+                                      placeholder="请输入审核意见（必填）"
+                                      maxlength="200" required></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="submit-btn">
+                                <i class="fas fa-check"></i> 提交审核
+                            </button>
+                            <button type="button" class="cancel-btn" onclick="location.href='/admin/applications'">
+                                <i class="fas fa-times"></i> 取消
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+        $('#contentContainer').html(html);
+
+        // 绑定表单提交事件
+        $('#reviewForm').submit(function(e) {
+            e.preventDefault();
+            submitReview();
+        });
+    }
+
+    function submitReview() {
+        const result = $('input[name="reviewResult"]:checked').val();
+        const comment = $('#reviewComment').val().trim();
+
+        if (!result) {
+            showAlert('请选择审核结果', 'danger');
+            return;
+        }
+
+        if (!comment) {
+            showAlert('请输入审核意见', 'danger');
+            return;
+        }
+
+        $.ajax({
+            url: '/api/application/review',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                applicationId: applicationId,
+                status: parseInt(result),
+                comment: comment
+            }),
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('审核成功！即将返回列表...', 'success');
+                    setTimeout(function() {
+                        location.href = '/admin/applications';
+                    }, 1500);
+                } else {
+                    showAlert(response.message || '审核失败', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('网络错误，请稍后重试', 'danger');
+            }
+        });
+    }
+
+    function formatDateTime(dateTime) {
+        if (!dateTime) return '-';
+        const date = new Date(dateTime);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}`;
+    }
+
+    function showAlert(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const html = `<div class="alert ${alertClass}">${message}</div>`;
+        $('#alertBox').html(html);
+        window.scrollTo(0, 0);
+    }
+
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

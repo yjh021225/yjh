@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑宠物 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 3px 20px rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: #667eea;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+
+        .loading i {
+            font-size: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #f56c6c;
+            margin-left: 3px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            padding-top: 8px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* 照片管理样式 */
+        .photos-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .photos-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .photos-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .photos-title i {
+            color: #667eea;
+        }
+
+        .upload-btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-btn:hover {
+            background: #5568d3;
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .photo-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .photo-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-cover-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .photo-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            padding: 30px 10px 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .photo-item:hover .photo-actions {
+            opacity: 1;
+        }
+
+        .photo-btn {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-set-cover {
+            background: #28a745;
+        }
+
+        .btn-set-cover:hover {
+            background: #218838;
+        }
+
+        .btn-delete-photo {
+            background: #dc3545;
+        }
+
+        .btn-delete-photo:hover {
+            background: #c82333;
+        }
+
+        .no-photos {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .no-photos i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+
+        #photoUploadInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="top-navbar">
+    <div class="logo" onclick="location.href='/admin/home'">
+        <i class="fas fa-paw"></i>
+        <span>幸福家宠物领养系统</span>
+    </div>
+    <div class="user-info">
+        <div class="user-avatar">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <span th:text="${user.realName}">管理员</span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+</div>
+
+<div class="main-container">
+    <a href="/admin/pets" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+        <span>返回列表</span>
+    </a>
+
+    <div class="form-card">
+        <h2 class="page-title">
+            <i class="fas fa-edit"></i>
+            编辑宠物
+        </h2>
+
+        <div id="alertBox"></div>
+
+        <div id="formContainer">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="photoUploadInput" accept="image/*" multiple>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script th:inline="javascript">
+    const petId = [[${petId}]];
+    let petPhotos = [];
+
+    $(document).ready(function() {
+        loadPetData();
+        loadPetPhotos();
+
+        // 监听照片上传
+        $('#photoUploadInput').change(function() {
+            uploadPhotos(this.files);
+        });
+    });
+
+    function loadPetData() {
+        $.ajax({
+            url: '/api/pet/' + petId,
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    displayForm(response.data);
+                } else {
+                    showAlert('宠物不存在', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('加载失败,请刷新重试', 'danger');
+            }
+        });
+    }
+
+    function loadPetPhotos() {
+        $.ajax({
+            url: '/api/pet/' + petId + '/photos',
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    petPhotos = response.data || [];
+                    displayPhotos();
+                }
+            }
+        });
+    }
+
+    function displayForm(pet) {
+        const html = `
+                <form id="petForm">
+                    <input type="hidden" id="petId" value="${pet.petId}">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                宠物名称
+                                <span class="required">*</span>
+                            </label>
+                            <input type="text" class="form-input" id="petName" value="${pet.petName}" placeholder="请输入宠物名称" maxlength="50" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                宠物类型
+                                <span class="required">*</span>
+                            </label>
+                            <select class="form-select" id="petType" required>
+                                <option value="">请选择</option>
+                                <option value="猫" ${pet.petType === '猫' ? 'selected' : ''}>猫</option>
+                                <option value="狗" ${pet.petType === '狗' ? 'selected' : ''}>狗</option>
+                                <option value="兔子" ${pet.petType === '兔子' ? 'selected' : ''}>兔子</option>
+                                <option value="仓鼠" ${pet.petType === '仓鼠' ? 'selected' : ''}>仓鼠</option>
+                                <option value="其他" ${pet.petType === '其他' ? 'selected' : ''}>其他</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">品种</label>
+                            <input type="text" class="form-input" id="breed" value="${pet.breed || ''}" placeholder="请输入品种" maxlength="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">年龄(岁)</label>
+                            <input type="number" class="form-input" id="age" value="${pet.age || ''}" placeholder="请输入年龄" step="0.1" min="0" max="30">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                性别
+                                <span class="required">*</span>
+                            </label>
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="gender" value="公" ${pet.gender === '公' ? 'checked' : ''} required>
+                                    <span>公</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="gender" value="母" ${pet.gender === '母' ? 'checked' : ''}>
+                                    <span>母</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">体重(kg)</label>
+                            <input type="number" class="form-input" id="weight" value="${pet.weight || ''}" placeholder="请输入体重" step="0.1" min="0" max="200">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">毛色</label>
+                            <input type="text" class="form-input" id="color" value="${pet.color || ''}" placeholder="请输入毛色" maxlength="50">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">健康状况</label>
+                            <select class="form-select" id="healthStatus">
+                                <option value="健康" ${pet.healthStatus === '健康' ? 'selected' : ''}>健康</option>
+                                <option value="良好" ${pet.healthStatus === '良好' ? 'selected' : ''}>良好</option>
+                                <option value="需治疗" ${pet.healthStatus === '需治疗' ? 'selected' : ''}>需治疗</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">是否绝育</label>
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="isSterilized" value="1" ${pet.isSterilized === 1 ? 'checked' : ''}>
+                                    <span>是</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="isSterilized" value="0" ${pet.isSterilized === 0 ? 'checked' : ''}>
+                                    <span>否</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">是否接种疫苗</label>
+                            <div class="radio-group">
+                                <label class="radio-item">
+                                    <input type="radio" name="isVaccinated" value="1" ${pet.isVaccinated === 1 ? 'checked' : ''}>
+                                    <span>是</span>
+                                </label>
+                                <label class="radio-item">
+                                    <input type="radio" name="isVaccinated" value="0" ${pet.isVaccinated === 0 ? 'checked' : ''}>
+                                    <span>否</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">领养状态</label>
+                            <select class="form-select" id="adoptionStatus">
+                                <option value="0" ${pet.adoptionStatus === 0 ? 'selected' : ''}>待领养</option>
+                                <option value="1" ${pet.adoptionStatus === 1 ? 'selected' : ''}>已预约</option>
+                                <option value="2" ${pet.adoptionStatus === 2 ? 'selected' : ''}>已领养</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">性格描述</label>
+                        <textarea class="form-textarea" id="characterDesc" placeholder="请描述宠物的性格特点" maxlength="500">${pet.characterDesc || ''}</textarea>
+                    </div>
+
+                    <div class="photos-section">
+                        <div class="photos-header">
+                            <div class="photos-title">
+                                <i class="fas fa-images"></i>
+                                <span>宠物照片</span>
+                            </div>
+                            <button type="button" class="upload-btn" onclick="$('#photoUploadInput').click()">
+                                <i class="fas fa-upload"></i>
+                                上传照片
+                            </button>
+                        </div>
+                        <div id="photosContainer">
+                            <div class="loading">
+                                <i class="fas fa-spinner"></i>
+                                <p>加载照片中...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-save"></i> 保存修改
+                        </button>
+                        <button type="button" class="cancel-btn" onclick="location.href='/admin/pets'">
+                            <i class="fas fa-times"></i> 取消
+                        </button>
+                    </div>
+                </form>
+            `;
+        $('#formContainer').html(html);
+
+        // 绑定表单提交事件
+        $('#petForm').submit(function(e) {
+            e.preventDefault();
+            submitForm();
+        });
+    }
+
+    function displayPhotos() {
+        if (!petPhotos || petPhotos.length === 0) {
+            $('#photosContainer').html(`
+                <div class="no-photos">
+                    <i class="fas fa-image"></i>
+                    <p>暂无照片,点击上传按钮添加宠物照片</p>
+                </div>
+            `);
+            return;
+        }
+
+        let html = '<div class="photos-grid">';
+        petPhotos.forEach(function(photo) {
+            html += `
+                <div class="photo-item">
+                    ${photo.isCover === 1 ? '<div class="photo-cover-badge">封面</div>' : ''}
+                    <img src="${photo.photoUrl}" alt="宠物照片">
+                    <div class="photo-actions">
+                        ${photo.isCover !== 1 ? `<button type="button" class="photo-btn btn-set-cover" onclick="setCover(${photo.photoId})">设为封面</button>` : ''}
+                        <button type="button" class="photo-btn btn-delete-photo" onclick="deletePhoto(${photo.photoId})">删除</button>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        $('#photosContainer').html(html);
+    }
+
+    function uploadPhotos(files) {
+        if (!files || files.length === 0) return;
+
+        const formData = new FormData();
+        for (let i = 0; i < files.length; i++) {
+            formData.append('photos', files[i]);
+        }
+
+        $.ajax({
+            url: '/api/pet/' + petId + '/photos/upload',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('照片上传成功', 'success');
+                    loadPetPhotos();
+                    $('#photoUploadInput').val('');
+                } else {
+                    showAlert(response.message || '上传失败', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('网络错误,请稍后重试', 'danger');
+            }
+        });
+    }
+
+    function setCover(photoId) {
+        $.ajax({
+            url: '/api/pet/' + petId + '/photos/' + photoId + '/cover',
+            type: 'POST',
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('封面设置成功', 'success');
+                    loadPetPhotos();
+                } else {
+                    showAlert(response.message || '设置失败', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('网络错误', 'danger');
+            }
+        });
+    }
+
+    function deletePhoto(photoId) {
+        if (!confirm('确定要删除这张照片吗?')) {
+            return;
+        }
+
+        $.ajax({
+            url: '/api/pet/' + petId + '/photos/' + photoId,
+            type: 'DELETE',
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('照片删除成功', 'success');
+                    loadPetPhotos();
+                } else {
+                    showAlert(response.message || '删除失败', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('网络错误', 'danger');
+            }
+        });
+    }
+
+    function submitForm() {
+        const petId = $('#petId').val();
+        const petName = $('#petName').val().trim();
+        const petType = $('#petType').val();
+        const breed = $('#breed').val().trim();
+        const age = $('#age').val();
+        const gender = $('input[name="gender"]:checked').val();
+        const weight = $('#weight').val();
+        const color = $('#color').val().trim();
+        const healthStatus = $('#healthStatus').val();
+        const isSterilized = parseInt($('input[name="isSterilized"]:checked').val());
+        const isVaccinated = parseInt($('input[name="isVaccinated"]:checked').val());
+        const adoptionStatus = parseInt($('#adoptionStatus').val());
+        const characterDesc = $('#characterDesc').val().trim();
+
+        if (!petName) {
+            showAlert('请输入宠物名称', 'danger');
+            return;
+        }
+
+        if (!petType) {
+            showAlert('请选择宠物类型', 'danger');
+            return;
+        }
+
+        if (!gender) {
+            showAlert('请选择性别', 'danger');
+            return;
+        }
+
+        $.ajax({
+            url: '/api/pet/update',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                petId: petId,
+                petName: petName,
+                petType: petType,
+                breed: breed || null,
+                age: age || null,
+                gender: gender,
+                weight: weight || null,
+                color: color || null,
+                healthStatus: healthStatus,
+                isSterilized: isSterilized,
+                isVaccinated: isVaccinated,
+                adoptionStatus: adoptionStatus,
+                characterDesc: characterDesc || null
+            }),
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('保存成功!即将跳转...', 'success');
+                    setTimeout(function() {
+                        location.href = '/admin/pets';
+                    }, 1500);
+                } else {
+                    showAlert(response.message || '保存失败', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('网络错误,请稍后重试', 'danger');
+            }
+        });
+    }
+
+    function showAlert(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const html = `<div class="alert ${alertClass}">${message}</div>`;
+        $('#alertBox').html(html);
+        window.scrollTo(0, 0);
+    }
+
+    function logout() {
+        if (confirm('确定要退出登录吗?')) {
+            location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人信息 - 幸福家宠物领养系统</title>
+  <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background: #f5f7fa;
+    }
+
+    .top-navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .logo i {
+      margin-right: 10px;
+      font-size: 30px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: white;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid white;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: white;
+      color: #667eea;
+    }
+
+    .main-container {
+      display: flex;
+      margin-top: 70px;
+      min-height: calc(100vh - 70px);
+    }
+
+    .sidebar {
+      width: 250px;
+      background: white;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+      position: fixed;
+      left: 0;
+      top: 70px;
+      bottom: 0;
+      overflow-y: auto;
+    }
+
+    .menu-item {
+      padding: 15px 25px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-left: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      color: #555;
+    }
+
+    .menu-item i {
+      margin-right: 12px;
+      font-size: 18px;
+      width: 20px;
+    }
+
+    .menu-item:hover {
+      background: #f8f9ff;
+      border-left-color: #667eea;
+      color: #667eea;
+    }
+
+    .menu-item.active {
+      background: #f8f9ff;
+      border-left-color: #667eea;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .content-area {
+      margin-left: 250px;
+      padding: 30px;
+      flex: 1;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-title i {
+      color: #667eea;
+    }
+
+    .profile-container {
+      max-width: 800px;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: #667eea;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      border-color: #667eea;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-input:disabled {
+      background: #f5f5f5;
+      cursor: not-allowed;
+    }
+
+    .save-btn {
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-danger {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .info-item {
+      display: flex;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .info-label {
+      width: 120px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .info-value {
+      flex: 1;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+<div class="top-navbar">
+  <div class="logo" onclick="location.href='/user/home'">
+    <i class="fas fa-paw"></i>
+    <span>幸福家宠物领养系统</span>
+  </div>
+  <div class="user-info">
+    <div class="user-avatar">
+      <i class="fas fa-user"></i>
+    </div>
+    <span th:text="${user.realName}">用户名</span>
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> 退出
+    </button>
+  </div>
+</div>
+
+<div class="main-container">
+  <div class="sidebar">
+    <div class="menu-item" onclick="location.href='/user/home'">
+      <i class="fas fa-home"></i>
+      <span>首页</span>
+    </div>
+    <div class="menu-item" onclick="location.href='/user/pets'">
+      <i class="fas fa-search"></i>
+      <span>宠物浏览</span>
+    </div>
+    <div class="menu-item" onclick="location.href='/user/applications'">
+      <i class="fas fa-file-alt"></i>
+      <span>我的申请</span>
+    </div>
+    <div class="menu-item active">
+      <i class="fas fa-user-circle"></i>
+      <span>个人信息</span>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <h2 class="page-title">
+      <i class="fas fa-user-circle"></i>
+      个人信息
+    </h2>
+
+    <div class="profile-container">
+      <div id="alertBox"></div>
+
+      <!-- 账号信息 -->
+      <div class="profile-card">
+        <h3 class="card-title">
+          <i class="fas fa-id-card"></i>
+          账号信息
+        </h3>
+        <div class="info-item">
+          <div class="info-label">用户名：</div>
+          <div class="info-value" th:text="${user.username}">username</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">用户类型：</div>
+          <div class="info-value">
+            <span th:if="${user.userType == 0}">普通用户</span>
+            <span th:if="${user.userType == 1}">管理员</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">注册时间：</div>
+          <div class="info-value" th:text="${#temporals.format(user.createTime, 'yyyy-MM-dd HH:mm')}">2024-01-01</div>
+        </div>
+      </div>
+
+      <!-- 基本信息 -->
+      <div class="profile-card">
+        <h3 class="card-title">
+          <i class="fas fa-user-edit"></i>
+          基本信息
+        </h3>
+        <form id="profileForm">
+          <div class="form-group">
+            <label class="form-label">真实姓名</label>
+            <input type="text" class="form-input" id="realName" th:value="${user.realName}"
+                   placeholder="请输入真实姓名" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">手机号</label>
+            <input type="tel" class="form-input" id="phone" th:value="${user.phone}"
+                   placeholder="请输入11位手机号" pattern="[0-9]{11}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input type="email" class="form-input" id="email" th:value="${user.email}"
+                   placeholder="请输入邮箱地址">
+          </div>
+          <div class="form-group">
+            <label class="form-label">地址</label>
+            <input type="text" class="form-input" id="address" th:value="${user.address}"
+                   placeholder="请输入详细地址">
+          </div>
+          <button type="submit" class="save-btn">
+            <i class="fas fa-save"></i> 保存修改
+          </button>
+        </form>
+      </div>
+
+      <!-- 修改密码 -->
+      <div class="profile-card">
+        <h3 class="card-title">
+          <i class="fas fa-key"></i>
+          修改密码
+        </h3>
+        <form id="passwordForm">
+          <div class="form-group">
+            <label class="form-label">旧密码</label>
+            <input type="password" class="form-input" id="oldPassword"
+                   placeholder="请输入当前密码" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">新密码</label>
+            <input type="password" class="form-input" id="newPassword"
+                   placeholder="请输入新密码（6-20位）" minlength="6" maxlength="20" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">确认新密码</label>
+            <input type="password" class="form-input" id="confirmPassword"
+                   placeholder="请再次输入新密码" required>
+          </div>
+          <button type="submit" class="save-btn">
+            <i class="fas fa-lock"></i> 修改密码
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+  // 更新个人信息
+  $('#profileForm').submit(function(e) {
+    e.preventDefault();
+
+    const realName = $('#realName').val().trim();
+    const phone = $('#phone').val().trim();
+    const email = $('#email').val().trim();
+    const address = $('#address').val().trim();
+
+    if (!realName || !phone) {
+      showAlert('请填写必填项', 'danger');
+      return;
+    }
+
+    if (!/^[0-9]{11}$/.test(phone)) {
+      showAlert('请输入正确的手机号', 'danger');
+      return;
+    }
+
+    $.ajax({
+      url: '/api/user/update',
+      type: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({
+        realName: realName,
+        phone: phone,
+        email: email,
+        address: address
+      }),
+      success: function(response) {
+        if (response.code === 200) {
+          showAlert('信息更新成功', 'success');
+          setTimeout(function() {
+            location.reload();
+          }, 1500);
+        } else {
+          showAlert(response.message || '更新失败', 'danger');
+        }
+      },
+      error: function() {
+        showAlert('网络错误，请稍后重试', 'danger');
+      }
+    });
+  });
+
+  // 修改密码
+  $('#passwordForm').submit(function(e) {
+    e.preventDefault();
+
+    const oldPassword = $('#oldPassword').val();
+    const newPassword = $('#newPassword').val();
+    const confirmPassword = $('#confirmPassword').val();
+
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      showAlert('请填写所有密码字段', 'danger');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      showAlert('两次输入的新密码不一致', 'danger');
+      return;
+    }
+
+    if (newPassword.length < 6 || newPassword.length > 20) {
+      showAlert('新密码长度应为6-20位', 'danger');
+      return;
+    }
+
+    $.ajax({
+      url: '/api/user/changePassword',
+      type: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({
+        oldPassword: oldPassword,
+        newPassword: newPassword
+      }),
+      success: function(response) {
+        if (response.code === 200) {
+          showAlert('密码修改成功，请重新登录', 'success');
+          setTimeout(function() {
+            location.href = '/login';
+          }, 2000);
+        } else {
+          showAlert(response.message || '修改失败', 'danger');
+        }
+      },
+      error: function() {
+        showAlert('网络错误，请稍后重试', 'danger');
+      }
+    });
+  });
+
+  function showAlert(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+    const html = `<div class="alert ${alertClass}">${message}</div>`;
+    $('#alertBox').html(html);
+    window.scrollTo(0, 0);
+
+    setTimeout(function() {
+      $('#alertBox').html('');
+    }, 3000);
+  }
+
+  function logout() {
+    if (confirm('确定要退出登录吗？')) {
+      location.href = '/logout';
+    }
+  }
+</script>
+</body>
+</html>

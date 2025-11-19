@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.happyhome.mapper.PetMapper">
+
+    <resultMap id="BaseResultMap" type="com.happyhome.entity.Pet">
+        <id column="pet_id" property="petId"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_type" property="petType"/>
+        <result column="breed" property="breed"/>
+        <result column="age" property="age"/>
+        <result column="gender" property="gender"/>
+        <result column="weight" property="weight"/>
+        <result column="color" property="color"/>
+        <result column="health_status" property="healthStatus"/>
+        <result column="is_sterilized" property="isSterilized"/>
+        <result column="is_vaccinated" property="isVaccinated"/>
+        <result column="character_desc" property="characterDesc"/>
+        <result column="adoption_status" property="adoptionStatus"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="findLatestPets" resultMap="BaseResultMap">
+        SELECT * FROM pet
+        WHERE adoption_status = 0
+        ORDER BY create_time DESC
+            LIMIT #{limit}
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM pet WHERE pet_id = #{petId}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM pet ORDER BY create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.happyhome.entity.Pet" useGeneratedKeys="true" keyProperty="petId">
+        INSERT INTO pet (pet_name, pet_type, breed, age, gender, weight, color,
+                         health_status, is_sterilized, is_vaccinated, character_desc,
+                         adoption_status, publisher_id)
+        VALUES (#{petName}, #{petType}, #{breed}, #{age}, #{gender}, #{weight}, #{color},
+                #{healthStatus}, #{isSterilized}, #{isVaccinated}, #{characterDesc},
+                #{adoptionStatus}, #{publisherId})
+    </insert>
+
+    <update id="update" parameterType="com.happyhome.entity.Pet">
+        UPDATE pet SET
+                       pet_name = #{petName},
+                       pet_type = #{petType},
+                       breed = #{breed},
+                       age = #{age},
+                       gender = #{gender},
+                       weight = #{weight},
+                       color = #{color},
+                       health_status = #{healthStatus},
+                       is_sterilized = #{isSterilized},
+                       is_vaccinated = #{isVaccinated},
+                       character_desc = #{characterDesc},
+                       adoption_status = #{adoptionStatus}
+        WHERE pet_id = #{petId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM pet WHERE pet_id = #{petId}
+    </delete>
+    <insert id="insertImage">
+        INSERT INTO pet_image (pet_id, image_url, is_cover)
+        VALUES (#{petId}, #{imageUrl}, #{isCover})
+    </insert>
+
+    <select id="findCoverImage" resultType="string">
+        SELECT image_url FROM pet_image
+        WHERE pet_id = #{petId} AND is_cover = 1
+            LIMIT 1
+    </select>
+
+    <select id="findAllImages" resultType="string">
+        SELECT image_url FROM pet_image
+        WHERE pet_id = #{petId}
+        ORDER BY is_cover DESC, create_time ASC
+    </select>
+
+    <delete id="deleteImagesByPetId">
+        DELETE FROM pet_image WHERE pet_id = #{petId}
+    </delete>
+</mapper>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .register-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .register-header i {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .register-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .register-subtitle {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .required {
+            color: #f56c6c;
+            margin-left: 3px;
+        }
+
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <div class="register-header">
+        <i class="fas fa-paw"></i>
+        <h2 class="register-title">用户注册</h2>
+        <p class="register-subtitle">加入幸福家宠物领养系统</p>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label>
+                用户名
+                <span class="required">*</span>
+            </label>
+            <input type="text" class="form-control" id="username"
+                   placeholder="4-20个字符，汉字/字母/数字"
+                   minlength="4" maxlength="20" required>
+        </div>
+
+        <div class="form-group">
+            <label>
+                密码
+                <span class="required">*</span>
+            </label>
+            <input type="password" class="form-control" id="password"
+                   placeholder="6-20个字符，字母/数字/特殊字符"
+                   minlength="6" maxlength="20" required>
+        </div>
+
+        <div class="form-group">
+            <label>
+                确认密码
+                <span class="required">*</span>
+            </label>
+            <input type="password" class="form-control" id="confirmPassword"
+                   placeholder="请再次输入密码" required>
+        </div>
+
+        <div class="form-group">
+            <label>
+                真实姓名
+                <span class="required">*</span>
+            </label>
+            <input type="text" class="form-control" id="realName"
+                   placeholder="2-10个汉字"
+                   minlength="2" maxlength="10" required>
+        </div>
+
+        <div class="form-group">
+            <label>
+                手机号
+                <span class="required">*</span>
+            </label>
+            <input type="tel" class="form-control" id="phone"
+                   placeholder="11位手机号码"
+                   pattern="[0-9]{11}" required>
+        </div>
+
+        <div class="form-group">
+            <label>邮箱</label>
+            <input type="email" class="form-control" id="email"
+                   placeholder="example@email.com">
+        </div>
+
+        <div class="form-group">
+            <label>地址</label>
+            <input type="text" class="form-control" id="address"
+                   placeholder="详细地址" maxlength="100">
+        </div>
+
+        <button type="submit" class="btn-register">
+            <i class="fas fa-user-plus"></i> 立即注册
+        </button>
+    </form>
+
+    <div class="login-link">
+        已有账号？<a href="/login">立即登录</a>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    $('#registerForm').submit(function(e) {
+        e.preventDefault();
+
+        const username = $('#username').val().trim();
+        const password = $('#password').val().trim();
+        const confirmPassword = $('#confirmPassword').val().trim();
+        const realName = $('#realName').val().trim();
+        const phone = $('#phone').val().trim();
+        const email = $('#email').val().trim();
+        const address = $('#address').val().trim();
+
+        // 前端验证
+        if (!username || username.length < 4 || username.length > 20) {
+            showAlert('用户名长度应为4-20个字符', 'danger');
+            return;
+        }
+
+        if (!password || password.length < 6 || password.length > 20) {
+            showAlert('密码长度应为6-20个字符', 'danger');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showAlert('两次输入的密码不一致', 'danger');
+            return;
+        }
+
+        if (!realName || realName.length < 2 || realName.length > 10) {
+            showAlert('真实姓名长度应为2-10个字符', 'danger');
+            return;
+        }
+
+        if (!/^[0-9]{11}$/.test(phone)) {
+            showAlert('请输入正确的11位手机号', 'danger');
+            return;
+        }
+
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showAlert('请输入正确的邮箱格式', 'danger');
+            return;
+        }
+
+        // 发送注册请求
+        $.ajax({
+            url: '/api/user/register',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                username: username,
+                password: password,
+                realName: realName,
+                phone: phone,
+                email: email || null,
+                address: address || null
+            }),
+            success: function(response) {
+                if (response.code === 200) {
+                    showAlert('注册成功！即将跳转到登录页面...', 'success');
+                    setTimeout(function() {
+                        location.href = '/login';
+                    }, 2000);
+                } else {
+                    showAlert(response.message || '注册失败', 'danger');
+                }
+            },
+            error: function() {
+                showAlert('网络错误，请稍后重试', 'danger');
+            }
+        });
+    });
+
+    function showAlert(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const html = `<div class="alert ${alertClass}">${message}</div>`;
+        $('#alertBox').html(html);
+        window.scrollTo(0, 0);
+    }
+</script>
+</body>
+</html>

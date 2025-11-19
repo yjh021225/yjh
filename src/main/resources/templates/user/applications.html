@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的申请 - 幸福家宠物领养系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.1/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+        }
+
+        .top-navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 30px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            color: #555;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 20px;
+        }
+
+        .menu-item:hover {
+            background: #f8f9ff;
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .menu-item.active {
+            background: #f8f9ff;
+            border-left-color: #667eea;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .content-area {
+            margin-left: 250px;
+            padding: 30px;
+            flex: 1;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title i {
+            color: #667eea;
+        }
+
+        .applications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .application-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .application-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .application-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .pet-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pet-name i {
+            color: #667eea;
+        }
+
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .application-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-item i {
+            color: #667eea;
+            width: 18px;
+        }
+
+        .review-comment {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .review-comment-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .review-comment-text {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .no-data i {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .no-data p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .go-adopt-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .go-adopt-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px;
+            color: #999;
+        }
+
+        .loading i {
+            font-size: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="top-navbar">
+    <div class="logo" onclick="location.href='/user/home'">
+        <i class="fas fa-paw"></i>
+        <span>幸福家宠物领养系统</span>
+    </div>
+    <div class="user-info">
+        <div class="user-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <span th:text="${user.realName}">用户名</span>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="sidebar">
+        <div class="menu-item" onclick="location.href='/user/home'">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/user/pets'">
+            <i class="fas fa-search"></i>
+            <span>宠物浏览</span>
+        </div>
+        <div class="menu-item active">
+            <i class="fas fa-file-alt"></i>
+            <span>我的申请</span>
+        </div>
+        <div class="menu-item" onclick="location.href='/user/profile'">
+            <i class="fas fa-user-circle"></i>
+            <span>个人信息</span>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <h2 class="page-title">
+            <i class="fas fa-file-alt"></i>
+            我的申请
+        </h2>
+
+        <div id="applicationsList">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    $(document).ready(function() {
+        loadApplications();
+    });
+
+    function loadApplications() {
+        $.ajax({
+            url: '/api/application/my',
+            type: 'GET',
+            success: function(response) {
+                if (response.code === 200) {
+                    displayApplications(response.data);
+                } else {
+                    showError('加载失败');
+                }
+            },
+            error: function() {
+                showError('网络错误');
+            }
+        });
+    }
+
+    function displayApplications(applications) {
+        if (!applications || applications.length === 0) {
+            showNoData();
+            return;
+        }
+
+        let html = '<div class="applications-list">';
+        applications.forEach(function(app) {
+            const statusInfo = getStatusInfo(app.application_status);
+            const applicationTime = formatDateTime(app.application_time);
+
+            html += `
+                    <div class="application-card">
+                        <div class="application-header">
+                            <div class="pet-name">
+                                <i class="${getPetIcon(app.pet_type)}"></i>
+                                ${app.pet_name}
+                            </div>
+                            <span class="status-badge ${statusInfo.class}">${statusInfo.text}</span>
+                        </div>
+
+                        <div class="application-info">
+                            <div class="info-item">
+                                <i class="fas fa-tag"></i>
+                                <span>${app.breed || '未知品种'}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <span>申请时间：${applicationTime}</span>
+                            </div>
+                        </div>
+
+                        ${app.review_comment ? `
+                            <div class="review-comment">
+                                <div class="review-comment-title">
+                                    <i class="fas fa-comment-dots"></i> 审核意见
+                                </div>
+                                <div class="review-comment-text">${app.review_comment}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+        });
+        html += '</div>';
+
+        $('#applicationsList').html(html);
+    }
+
+    function showNoData() {
+        const html = `
+                <div class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <p>您还没有提交任何领养申请</p>
+                    <button class="go-adopt-btn" onclick="location.href='/user/pets'">
+                        <i class="fas fa-heart"></i> 去领养宠物
+                    </button>
+                </div>
+            `;
+        $('#applicationsList').html(html);
+    }
+
+    function showError(message) {
+        $('#applicationsList').html(`<p class="text-center text-danger">${message}</p>`);
+    }
+
+    function getStatusInfo(status) {
+        const statusMap = {
+            0: { text: '待审核', class: 'status-pending' },
+            1: { text: '审核通过', class: 'status-approved' },
+            2: { text: '审核拒绝', class: 'status-rejected' },
+            3: { text: '已完成领养', class: 'status-completed' }
+        };
+        return statusMap[status] || { text: '未知', class: '' };
+    }
+
+    function getPetIcon(petType) {
+        const icons = {
+            '猫': 'fas fa-cat',
+            '狗': 'fas fa-dog',
+            '兔子': 'fas fa-rabbit',
+            '仓鼠': 'fas fa-mouse',
+            '其他': 'fas fa-paw'
+        };
+        return icons[petType] || 'fas fa-paw';
+    }
+
+    function formatDateTime(dateTime) {
+        if (!dateTime) return '未知';
+        const date = new Date(dateTime);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}`;
+    }
+
+    function logout() {
+        if (confirm('确定要退出登录吗？')) {
+            location.href = '/logout';
+        }
+    }
+</script>
+</body>
+</html>

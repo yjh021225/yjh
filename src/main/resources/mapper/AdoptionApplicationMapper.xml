@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.happyhome.mapper.AdoptionApplicationMapper">
+
+    <resultMap id="BaseResultMap" type="com.happyhome.entity.AdoptionApplication">
+        <id column="application_id" property="applicationId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="user_id" property="userId"/>
+        <result column="living_env" property="livingEnv"/>
+        <result column="pet_experience" property="petExperience"/>
+        <result column="adoption_reason" property="adoptionReason"/>
+        <result column="application_status" property="applicationStatus"/>
+        <result column="review_comment" property="reviewComment"/>
+        <result column="reviewer_id" property="reviewerId"/>
+        <result column="application_time" property="applicationTime"/>
+        <result column="review_time" property="reviewTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.happyhome.entity.AdoptionApplication"
+            useGeneratedKeys="true" keyProperty="applicationId">
+        INSERT INTO adoption_application (pet_id, user_id, living_env, pet_experience,
+                                          adoption_reason, application_status)
+        VALUES (#{petId}, #{userId}, #{livingEnv}, #{petExperience},
+                #{adoptionReason}, #{applicationStatus})
+    </insert>
+
+    <select id="findByUserId" resultType="map">
+        SELECT
+            aa.application_id,
+            aa.pet_id,
+            aa.application_status,
+            aa.application_time,
+            aa.review_comment,
+            p.pet_name,
+            p.pet_type,
+            p.breed
+        FROM adoption_application aa
+                 LEFT JOIN pet p ON aa.pet_id = p.pet_id
+        WHERE aa.user_id = #{userId}
+        ORDER BY aa.application_time DESC
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM adoption_application WHERE application_id = #{applicationId}
+    </select>
+
+    <select id="checkExist" resultType="int">
+        SELECT COUNT(*) FROM adoption_application
+        WHERE user_id = #{userId} AND pet_id = #{petId}
+          AND application_status IN (0, 1)
+    </select>
+
+    <update id="updateStatus" parameterType="com.happyhome.entity.AdoptionApplication">
+        UPDATE adoption_application SET
+                                        application_status = #{applicationStatus},
+                                        review_comment = #{reviewComment},
+                                        reviewer_id = #{reviewerId},
+                                        review_time = NOW()
+        WHERE application_id = #{applicationId}
+    </update>
+
+    <select id="findAll" resultType="map">
+        SELECT
+            aa.application_id,
+            aa.pet_id,
+            aa.application_status,
+            aa.application_time,
+            p.pet_name,
+            u.real_name,
+            u.phone
+        FROM adoption_application aa
+                 LEFT JOIN pet p ON aa.pet_id = p.pet_id
+                 LEFT JOIN user u ON aa.user_id = u.user_id
+        ORDER BY aa.application_time DESC
+    </select>
+
+    <delete id="deleteByPetId">
+        DELETE FROM adoption_application WHERE pet_id = #{petId}
+    </delete>
+
+</mapper>
